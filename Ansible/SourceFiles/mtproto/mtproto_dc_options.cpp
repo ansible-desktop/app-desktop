@@ -28,53 +28,24 @@ struct BuiltInDc {
 	int port;
 };
 
-// Ansible bootstrap — встроенный DC ровно один.
-//
-// Прод-СПб: ws.ansible.su -> 85.193.80.91, порт 10443 (не 443).
-// Остальные DC клиент подхватит сам через dcOptions, как только
-// help.getConfig их объявит. Все четыре таблицы (обычная, IPv6,
-// test, IPv6-test) держат один и тот же адрес: отдельного тестового
-// окружения нет, а пустая таблица травит кеш DC у клиента.
-const BuiltInDc kBuiltInDcs[] = {
-	{ 1, "85.193.80.91", 10443 },
-};
+// Isolated SFU acceptance build. Each client has a loopback tunnel to the test DC.
+#ifdef NDEBUG
+#error This fixture must only be built in Debug
+#endif
+const BuiltInDc kBuiltInDcs[] = {{ 1, "127.0.0.1", 10443 }};
+const BuiltInDc kBuiltInDcsIPv6[] = {{ 1, "::1", 10443 }};
+constexpr auto &kBuiltInDcsTest = kBuiltInDcs;
+constexpr auto &kBuiltInDcsIPv6Test = kBuiltInDcsIPv6;
 
-const BuiltInDc kBuiltInDcsIPv6[] = {
-	{ 1, "85.193.80.91", 10443 },
-};
-
-const BuiltInDc kBuiltInDcsTest[] = {
-	{ 1, "85.193.80.91", 10443 },
-};
-
-const BuiltInDc kBuiltInDcsIPv6Test[] = {
-	{ 1, "85.193.80.91", 10443 },
-};
-
-// 🚨 Это ключ РУКОПОЖАТИЯ с DC (RSA-2048). В проекте есть ВТОРОЙ
-// кастомный RSA-ключ — проверка подписи обновлений, RSA-1024, в
-// config.h. Их легко перепутать: оба наши, оба RSA, лежат рядом.
-//
-// Тестовый и боевой совпадают: отдельного тестового DC у нас нет.
-const char *kTestPublicRSAKeys[] = { "\
------BEGIN RSA PUBLIC KEY-----\n\
-MIIBCgKCAQEAvqCL9IFBWxiDU3dFAdFv4vP50Wzv2eXNgH8d7j/ZdzZIMMGbdNgq\n\
-+jKXStI6yrnkx6IGq1z9ymGmErbocJ5RLwUh+VqJhKZ683hVsHhPka2/s7So/YRV\n\
-NbMjJj4L15CSFdGNPsQNpFCQrGfI71eGh8q2lNuW2cbe+AafWFhqtmfKglJJdwiM\n\
-sl+5/FAN2Ks0s5CWNhRNsZmo00eLb4cBxOIh4LVxjlrXgiBQ+b0OKIymqa9/0Hvv\n\
-veTrPO6qPkNcMjumx79l3AZtasg821gBHafzTh+acLYJyqtEAlCtAQGYGhcl7wSo\n\
-VJyRJX7reja7fCNc4jpAs79VAF8TNCAWSwIDAQAB\n\
------END RSA PUBLIC KEY-----" };
-
-const char *kPublicRSAKeys[] = { "\
------BEGIN RSA PUBLIC KEY-----\n\
-MIIBCgKCAQEAvqCL9IFBWxiDU3dFAdFv4vP50Wzv2eXNgH8d7j/ZdzZIMMGbdNgq\n\
-+jKXStI6yrnkx6IGq1z9ymGmErbocJ5RLwUh+VqJhKZ683hVsHhPka2/s7So/YRV\n\
-NbMjJj4L15CSFdGNPsQNpFCQrGfI71eGh8q2lNuW2cbe+AafWFhqtmfKglJJdwiM\n\
-sl+5/FAN2Ks0s5CWNhRNsZmo00eLb4cBxOIh4LVxjlrXgiBQ+b0OKIymqa9/0Hvv\n\
-veTrPO6qPkNcMjumx79l3AZtasg821gBHafzTh+acLYJyqtEAlCtAQGYGhcl7wSo\n\
-VJyRJX7reja7fCNc4jpAs79VAF8TNCAWSwIDAQAB\n\
------END RSA PUBLIC KEY-----" };
+const char *kPublicRSAKeys[] = { R"pem(-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEAr5Ht+44MJsZohsITE4JeZuCqgr/cv3JnmHbzXoyKaOlo4ZG9i+I6
+gDshiuoSrOcZGxnnSVH/VpWUXhIck/zEeUIsU826rat13sDMlndFWRrADoBENv58
+mxykHeNSyoXo6GtBkp6sFx71+UkTC1KTR58r8sZ/Qe0OEfdReG2xS337pTROmK1n
+xMTcXieIC42WNopyAYDsOgg1tSqEigjsy+YPOa/K5hPPd7IBljmsp39Eu822CDF1
+uWsIHpbQegEOD8kT+g6z1Rtu1svwrrOX8YH50XXkiOcHsbxx0igqQ3rRK675dmO+
+QO2JlBd9oNiA04OxLz+7wpMROFJKyiyMCQIDAQAB
+-----END RSA PUBLIC KEY-----)pem" };
+constexpr auto &kTestPublicRSAKeys = kPublicRSAKeys;
 
 } // namespace
 
