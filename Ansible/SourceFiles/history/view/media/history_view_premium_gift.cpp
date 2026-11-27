@@ -596,7 +596,7 @@ ClickHandlerPtr OpenDiamondGiftLink(not_null<HistoryItem*> item) {
 						showFallback(slug);
 						return;
 					}
-					Settings::ShowSavedStarGiftBox(window, owner, *saved);
+					Settings::ShowSavedDiamondGiftBox(window, owner, *saved);
 				}
 			}).fail([=](const MTP::Error &error) {
 				*requesting = false;

@@ -3560,6 +3560,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_diamonds_summary_title" = "Ansible Diamonds";
 "lng_diamonds_summary_about" = "Buy Diamonds to unlock content and services in miniapps on Ansible.";
 "lng_credits_currency_summary_title" = "Gram Balance";
+"lng_credits_currency_withdraw_button" = "Withdraw";
 "lng_credits_currency_summary_about" = "Offer Grams to submit post suggestions to channels on Ansible.";
 "lng_credits_currency_summary_subtitle" = "You can withdraw your Grams using Fragment.";
 "lng_credits_currency_summary_in_button" = "Top-up via Fragment";
@@ -9684,7 +9685,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_view_button_bot" = "View bot";
 "lng_view_button_external_link" = "Open link";
 "lng_forum_replies_only" = "You can reply to messages in topics.";
-"lng_stories_album_new_button" = "New Album";
 "lng_stories_album_add_to" = "Add to Album";
 "lng_channel_earn_transfer_sure_about1" = "Check the address of the recipient:";
 "lng_channel_earn_transfer_sure_about2" = "This action can not be undone. If the address above is incorrect you will lose your TON.";

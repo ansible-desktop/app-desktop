@@ -2943,7 +2943,7 @@ void ActionsFiller::addAffiliateProgram(not_null<UserData*> user) {
 	wrap->finishAnimating();
 
 	_blocks.addAbout({
-		.text = tr::lng_manage_peer_bot_star_ref_about(
+		.text = tr::lng_manage_peer_bot_diamond_ref_about(
 			lt_bot,
 			rpl::single(TextWithEntities{ user->name() }),
 			lt_amount,

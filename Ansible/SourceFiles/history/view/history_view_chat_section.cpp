@@ -2674,7 +2674,7 @@ void ChatWidget::sendReplyToForward(Api::SendOptions options) {
 	const auto action = prepareSendAction(options);
 	const auto withPaymentApproved = [=](int approved) {
 		auto copy = options;
-		copy.starsApproved = approved;
+		copy.diamondsApproved = approved;
 		sendReplyToForward(copy);
 	};
 	const auto sent = Api::SendForwardWithReply({

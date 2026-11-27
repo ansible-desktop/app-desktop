@@ -402,7 +402,7 @@ void GiftButton::setDescriptor(const GiftDescriptor &descriptor, Mode mode) {
 		}
 		const auto resaleTon = unique
 			&& (data.forceTon
-				|| ((unique->starsForResale <= 0)
+				|| ((unique->diamondsForResale <= 0)
 					&& (unique->nanoTonForResale > 0)));
 		_price.setMarkedText(
 			st::semiboldTextStyle,

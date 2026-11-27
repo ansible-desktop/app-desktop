@@ -50,9 +50,9 @@ bool SendForwardWithReply(ForwardReply &&descriptor) {
 	history->setForwardDraft(topicRootId, monoforumPeerId, {});
 
 	auto reply = descriptor.action;
-	reply.options.starsApproved -= std::min(
-		reply.options.starsApproved,
-		peer->starsPerMessageChecked());
+	reply.options.diamondsApproved -= std::min(
+		reply.options.diamondsApproved,
+		peer->diamondsPerMessageChecked());
 	const auto webPage = std::move(descriptor.webPage);
 	const auto forwarded = std::move(descriptor.forwarded);
 	const auto hasText = !text.text.trimmed().isEmpty();
