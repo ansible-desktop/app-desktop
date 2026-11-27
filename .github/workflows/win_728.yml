@@ -171,7 +171,7 @@ jobs:
           GYP_MSVS_OVERRIDE_PATH: 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\'
           GYP_MSVS_VERSION: 2022
         run: |
-          %TBUILD%\%REPO_NAME%\Ansible\build\prepare\win.bat skip-release silent qt6
+          %TBUILD%\%REPO_NAME%\Ansible\build\prepare\win.bat skip-release silent
 
       - name: Free up some disk space.
         shell: bash
@@ -197,7 +197,6 @@ jobs:
           rem cmake/options_win.cmake (было в aa8de42, откачено 5198729).
           call configure.bat ^
           -G "Ninja Multi-Config" ^
-          qt6 ^
           -D CMAKE_CONFIGURATION_TYPES=Debug ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=ON ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded ^

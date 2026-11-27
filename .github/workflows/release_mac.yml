@@ -98,11 +98,13 @@ jobs:
       - name: Verify and preserve the app bundle.
         run: |
           cd app-desktop/out/Release
-          for BINARY in MacOS/Ansible Frameworks/Updater Helpers/crashpad_handler; do
+          for BINARY in MacOS/Ansible Frameworks/Updater Helpers/crashpad_handler Helpers/TelegramWidgetHelper; do
             lipo "Ansible.app/Contents/$BINARY" -verify_arch x86_64 arm64
           done
           test -x Ansible.app/Contents/MacOS/Ansible
           test -x Ansible.app/Contents/Frameworks/Updater
+          test -x Ansible.app/Contents/Helpers/TelegramWidgetHelper
+          python3 ../../Ansible/build/sign_mac.py Ansible.app --check
           test -x Packer
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Ansible.app/Contents/Info.plist
           cp ../../../source-sha.txt ../../../toolchain.txt .

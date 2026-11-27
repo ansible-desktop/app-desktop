@@ -97,7 +97,7 @@ jobs:
           shasum -a 256 -c SHA256SUMS
           tar -xf ansible-mac-release-0.4.4.tar
           test "$(cat source-sha.txt)" = "$SOURCE_SHA"
-          for BINARY in MacOS/Ansible Frameworks/Updater Helpers/crashpad_handler; do
+          for BINARY in MacOS/Ansible Frameworks/Updater Helpers/crashpad_handler Helpers/TelegramWidgetHelper; do
             lipo "Ansible.app/Contents/$BINARY" -verify_arch x86_64 arm64
           done
       - name: Strip release symbols before code signing.
@@ -136,8 +136,8 @@ jobs:
           security import "$RUNNER_TEMP/certificate.p12" -k "$KEYCHAIN" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           cd incoming
-          codesign --force --deep --timestamp --options runtime --sign "$SIGN_IDENTITY" \
-            --entitlements ../source/Ansible/Ansible/Ansible.entitlements Ansible.app
+          python3 ../source/Ansible/build/sign_mac.py Ansible.app --identity "$SIGN_IDENTITY" \
+            --timestamp --runtime --keychain "$KEYCHAIN" --entitlements ../source/Ansible/Ansible/Ansible.entitlements
           codesign --verify --deep --strict --verbose=2 Ansible.app
           ditto -c -k --keepParent Ansible.app notarize.zip
           xcrun notarytool submit notarize.zip --wait --apple-id "$NOTARY_APPLE_ID" \
@@ -150,7 +150,8 @@ jobs:
         if: ${{ !inputs.apple_sign }}
         run: |
           cd incoming
-          codesign --force --deep --sign - --entitlements ../source/Ansible/Ansible/Ansible.entitlements Ansible.app
+          python3 ../source/Ansible/build/sign_mac.py Ansible.app --identity - \
+            --entitlements ../source/Ansible/Ansible/Ansible.entitlements
           codesign --verify --deep --strict --verbose=2 Ansible.app
           printf '%s\n' \
             'This macOS build has no Apple Developer ID signature and is not notarized.' \
