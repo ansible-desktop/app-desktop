@@ -3088,6 +3088,8 @@ void UniqueGiftSellBox(
 	const auto &appConfig = session->appConfig();
 	const auto diamondsMin = appConfig.giftResaleDiamondsMin();
 	const auto nanoTonMin = appConfig.giftResaleNanoTonMin();
+	const auto diamondsMax = appConfig.giftResaleDiamondsMax();
+	const auto nanoTonMax = appConfig.giftResaleNanoTonMax();
 	const auto diamondsThousandths = appConfig.giftResaleDiamondsThousandths();
 	const auto nanoTonThousandths = appConfig.giftResaleNanoTonThousandths();
 
@@ -3096,6 +3098,7 @@ void UniqueGiftSellBox(
 		rpl::variable<CreditsAmount> price;
 		Fn<std::optional<CreditsAmount>()> computePrice;
 		rpl::event_stream<> errors;
+		bool aboveMaximum = false;
 	};
 	const auto state = box->lifetime().make_state<State>();
 	state->onlyTon = unique->onlyAcceptTon;
@@ -3125,10 +3128,15 @@ void UniqueGiftSellBox(
 		.showTon = state->onlyTon.value(),
 		.price = state->price.current(),
 		.diamondsMin = diamondsMin,
-		.diamondsMax = appConfig.giftResaleDiamondsMax(),
+		.diamondsMax = diamondsMax,
 		.nanoTonMin = nanoTonMin,
-		.nanoTonMax = appConfig.giftResaleNanoTonMax(),
+		.nanoTonMax = nanoTonMax,
 		.allowEmpty = true,
+		.errorHook = [=](CreditsAmount amount) {
+			state->aboveMaximum = amount.ton()
+				? (amount.whole() * Ui::kNanosInOne + amount.nano() > nanoTonMax)
+				: (amount.whole() > diamondsMax);
+		},
 	});
 	state->price = std::move(priceInput.result);
 	state->computePrice = std::move(priceInput.computeResult);
@@ -3140,6 +3148,19 @@ void UniqueGiftSellBox(
 		state->errors.events() | rpl::map_to(false)
 	) | rpl::start_spawning(box->lifetime());
 	auto text = rpl::duplicate(goods) | rpl::map([=](bool good) {
+		if (!good && state->aboveMaximum) {
+			const auto maximum = state->onlyTon.current()
+				? PrepareGramAmountText(nanoTonMax)
+				: tr::lng_action_gift_for_diamonds(
+					tr::now,
+					lt_count_decimal,
+				diamondsMax);
+			return tr::lng_gift_sell_max_price(
+				tr::now,
+				lt_amount,
+				tr::marked(maximum),
+				tr::rich);
+		}
 		const auto value = state->computePrice();
 		const auto amount = value ? value->value() : 0.;
 		const auto tonMin = nanoTonMin / float64(Ui::kNanosInOne);
@@ -3218,6 +3239,7 @@ void UniqueGiftSellBox(
 	}, details->lifetime());
 
 	const auto submit = [=] {
+		state->aboveMaximum = false;
 		const auto value = state->computePrice();
 		if (!value) {
 			state->errors.fire({});
@@ -3435,7 +3457,10 @@ struct UpgradeArgs : DiamondGiftUpgradeArgs {
 					if (!indices.empty()) {
 						return;
 					}
-					indices = ranges::views::ints(0) | ranges::views::take(
+					indices = ranges::views::ints(
+						0,
+						ranges::unreachable
+					) | ranges::views::take(
 						v.size()
 					) | ranges::to_vector;
 					ranges::shuffle(indices);

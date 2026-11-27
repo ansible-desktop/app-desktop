@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #include "iv/markdown/iv_markdown_common.h"
+
 #include "base/basic_types.h"
 
 #include <QtCore/QFileInfo>

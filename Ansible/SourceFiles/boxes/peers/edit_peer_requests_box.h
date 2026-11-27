@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "boxes/peer_list_box.h"
 #include "base/weak_ptr.h"
+#include "boxes/peer_list_box.h"
 #include "mtproto/sender.h"
 
 namespace Window {

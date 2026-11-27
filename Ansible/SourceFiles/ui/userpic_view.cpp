@@ -7,9 +7,9 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #include "ui/userpic_view.h"
 
+#include "ui/image/image_prepare.h"
 #include "ui/empty_userpic.h"
 #include "ui/painter.h"
-#include "ui/image/image_prepare.h"
 
 #include <cmath>
 

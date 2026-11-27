@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/rp_widget.h"
 #include "base/object_ptr.h"
+#include "ui/rp_widget.h"
 
 class ColorEditor : public Ui::RpWidget {
 public:

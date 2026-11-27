@@ -8,6 +8,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "ui/chat/attach/attach_controls.h"
 
 #include "ui/painter.h"
+
 #include "styles/style_chat_helpers.h"
 
 namespace Ui {

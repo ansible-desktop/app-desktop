@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/effects/animations.h"
 #include "data/data_message_reaction_id.h"
+#include "ui/effects/animations.h"
 
 namespace Ui::Text {
 class CustomEmoji;

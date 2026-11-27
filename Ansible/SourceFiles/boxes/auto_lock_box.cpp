@@ -13,6 +13,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "ui/widgets/checkbox.h"
 #include "ui/widgets/time_input.h"
 #include "ui/ui_utility.h"
+
 #include "styles/style_layers.h"
 #include "styles/style_passcode_box.h"
 

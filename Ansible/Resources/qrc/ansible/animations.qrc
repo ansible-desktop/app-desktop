@@ -75,6 +75,7 @@
     <file alias="stop.ass">../../animations/stop.ass</file>
     <file alias="toast_hide_results.ass">../../icons/poll/toast_hide_results.ass</file>
     <file alias="uploading.ass">../../icons/poll/uploading.ass</file>
+    <file alias="story_repost.tgs">../../animations/story_repost.tgs</file>
 
     <file alias="profile_muting.ass">../../animations/profile/profile_muting.ass</file>
     <file alias="profile_unmuting.ass">../../animations/profile/profile_unmuting.ass</file>

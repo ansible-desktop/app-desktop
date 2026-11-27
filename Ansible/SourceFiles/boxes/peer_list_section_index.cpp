@@ -8,6 +8,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "boxes/peer_list_section_index.h"
 
 #include "ui/painter.h"
+
 #include "styles/style_layers.h"
 #include "styles/style_peer_list_section_index.h"
 

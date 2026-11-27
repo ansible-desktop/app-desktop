@@ -12,13 +12,13 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "chat_helpers/stickers_emoji_pack.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
+#include "data/stickers/data_custom_emoji.h"
 #include "data/data_peer.h"
 #include "data/data_session.h"
-#include "data/stickers/data_custom_emoji.h"
 #include "data/data_user.h"
-#include "history/history_item_components.h"
-#include "history/history_item.h"
 #include "history/history.h"
+#include "history/history_item.h"
+#include "history/history_item_components.h"
 #include "info/profile/info_profile_values.h"
 #include "lang/lang_keys.h"
 #include "main/main_account.h"
@@ -26,13 +26,13 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/userpic_button.h"
-#include "ui/dynamic_thumbnails.h"
-#include "ui/emoji_config.h"
 #include "ui/layers/generic_box.h"
 #include "ui/toast/toast.h"
 #include "ui/widgets/menu/menu_action.h"
 #include "ui/widgets/popup_menu.h"
 #include "ui/widgets/shadow.h"
+#include "ui/dynamic_thumbnails.h"
+#include "ui/emoji_config.h"
 #include "styles/style_userpic_button.h"
 #include "styles/style_window.h"
 
@@ -248,7 +248,9 @@ void ActivateButton(
 		}, [&](const MTPDurlAuthResultDefault &data) {
 			HiddenUrlClickHandler::Open(url);
 		}, [&](const MTPDurlAuthResultRequest &data) {
-			if (const auto item = session->data().message(itemId)) {
+			if (Core::App().passcodeLocked()) {
+				return;
+			} else if (const auto item = session->data().message(itemId)) {
 				RequestButton(show, data, item, lookup);
 			}
 		});
@@ -288,7 +290,9 @@ void ActivateUrl(
 		}, [&](const MTPDurlAuthResultDefault &data) {
 			HiddenUrlClickHandler::Open(url, context);
 		}, [&](const MTPDurlAuthResultRequest &data) {
-			RequestUrl(show, data, session, url, context);
+			if (!Core::App().passcodeLocked()) {
+				RequestUrl(show, data, session, url, context);
+			}
 		});
 	}).fail([=](const MTP::Error &error) {
 		if (error.type() == u"URL_EXPIRED"_q) {

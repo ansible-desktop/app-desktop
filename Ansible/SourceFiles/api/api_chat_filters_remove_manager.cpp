@@ -18,6 +18,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "ui/ui_utility.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_layers.h"
 
 namespace Api {

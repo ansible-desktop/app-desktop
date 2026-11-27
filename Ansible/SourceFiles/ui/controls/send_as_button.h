@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/widgets/buttons.h"
 #include "ui/effects/animations.h"
+#include "ui/widgets/buttons.h"
 
 namespace style {
 struct SendAsButton;

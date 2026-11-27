@@ -10,6 +10,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "ui/effects/ripple_animation.h"
 #include "ui/text/text_custom_emoji.h"
 #include "ui/painter.h"
+
 #include "styles/style_credits.h" // giftBoxResaleColorSize
 #include "styles/style_media_player.h" // mediaPlayerMenuCheck
 

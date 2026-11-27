@@ -7,10 +7,10 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "data/stickers/data_stickers_set.h"
-#include "ui/text/custom_emoji_instance.h"
 #include "base/timer.h"
 #include "base/weak_ptr.h"
+#include "data/stickers/data_stickers_set.h"
+#include "ui/text/custom_emoji_instance.h"
 
 namespace Main {
 class Session;

@@ -251,7 +251,7 @@ void ReportProgress(const char *message) {
 
 [[nodiscard]] bool SafeExecutableName(const QByteArray &name) {
 	const auto lower = AsciiLower(name);
-	const auto reserved = { "updater", "ready", "tdata" };
+	const auto reserved = { "updater", "ready", "tdata", "adata" };
 	for (const auto word : reserved) {
 		if (lower == word) {
 			return false;
@@ -444,8 +444,8 @@ bool PrivateDirectory::create(QString &error) {
 		return Fail(error, "Private update staging is not root-owned mode 0700.");
 	}
 	const auto rootDir = QDir(_path);
-	if (!rootDir.mkdir(u"tupdates"_q)
-		|| !rootDir.mkdir(u"tupdates/temp"_q)
+	if (!rootDir.mkdir(u"aupdates"_q)
+		|| !rootDir.mkdir(u"aupdates/temp"_q)
 		|| !rootDir.mkdir(u"DebugLogs"_q)) {
 		return Fail(error, "Could not create private update directories.");
 	}
@@ -640,7 +640,7 @@ const QString &PrivateDirectory::path() const {
 		}
 		const auto relative = prefix + name;
 		if (prefix.isEmpty()) {
-			const auto reserved = { "Telegram", "Updater", "ready", "tdata" };
+			const auto reserved = { "Ansible", "Updater", "ready", "tdata", "adata" };
 			for (const auto word : reserved) {
 				if (AsciiLower(name) == AsciiLower(word) && name != word) {
 					return Fail(error, "A staged name aliases a reserved filename.");
@@ -652,9 +652,11 @@ const QString &PrivateDirectory::path() const {
 			return Fail(error, "Could not inspect a staged entry.");
 		}
 		const auto skipped = relative == "ready"
+			|| relative == "adata"
+			|| relative.startsWith("adata/")
 			|| relative == "tdata"
 			|| relative.startsWith("tdata/");
-		const auto target = (relative == "Telegram") ? executableName : relative;
+		const auto target = (relative == "Ansible") ? executableName : relative;
 		if (!skipped) {
 			const auto key = AsciiLower(target);
 			if (destinations.contains(key)) {
@@ -663,7 +665,7 @@ const QString &PrivateDirectory::path() const {
 			destinations.insert(key);
 		}
 		if (S_ISDIR(info.st_mode)) {
-			if (relative == "Telegram" || relative == "Updater"
+			if (relative == "Ansible" || relative == "Updater"
 				|| relative == "ready") {
 				return Fail(error, "A required staged file is a directory.");
 			}
@@ -683,7 +685,7 @@ const QString &PrivateDirectory::path() const {
 		if (!TrustedFile(info)
 			|| info.st_size < 0
 			|| (mode != 0644 && mode != 0755)
-			|| ((relative == "Telegram" || relative == "Updater")
+			|| ((relative == "Ansible" || relative == "Updater")
 				&& mode != 0755)) {
 			return Fail(error, "A staged file has an unsafe type, owner or mode.");
 		} else if (skipped) {
@@ -998,7 +1000,7 @@ const QString &PrivateDirectory::path() const {
 	if (!uncompressed) {
 		return ReportError(error);
 	}
-	const auto temp = staging.path() + u"/tupdates/temp"_q;
+	const auto temp = staging.path() + u"/aupdates/temp"_q;
 	if (!Core::Updates::ExtractUpdateFiles(*uncompressed, version, temp, &error)
 		|| !WriteReady(temp, error)) {
 		return ReportError(error);
@@ -1011,7 +1013,7 @@ const QString &PrivateDirectory::path() const {
 	if (!staged) {
 		return ReportError(error);
 	}
-	for (const auto required : { "Telegram", "Updater" }) {
+	for (const auto required : { "Ansible", "Updater" }) {
 		struct stat info = {};
 		if (fstatat(staged.get(), required, &info, AT_SYMLINK_NOFOLLOW)
 			|| !TrustedExecutable(info)) {
@@ -1153,7 +1155,7 @@ UpdateInstallMode GetUpdateInstallMode(
 }
 
 QString ReadyUpdatePackagePath(const QString &workingDirectory) {
-	return QDir(workingDirectory).absoluteFilePath(u"tupdates/ready-package"_q);
+	return QDir(workingDirectory).absoluteFilePath(u"aupdates/ready-package"_q);
 }
 
 bool ReadyUpdatePackagePresent(const QString &workingDirectory) {
@@ -1247,11 +1249,11 @@ bool ClearUpdateData(
 	if (!parent) {
 		return Fail(error, "Could not open the update working directory.");
 	} else if (!keepPackage) {
-		return RemoveUpdateEntry(parent.get(), "tupdates", 0, error);
+		return RemoveUpdateEntry(parent.get(), "aupdates", 0, error);
 	}
 	const auto directory = FileDescriptor(openat(
 		parent.get(),
-		"tupdates",
+		"aupdates",
 		kDirectoryFlags));
 	if (!directory) {
 		return Fail(error, "Could not open the pending updates directory safely.");

@@ -10,6 +10,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 #include "ui/effects/ripple_animation.h"
 #include "ui/image/image_prepare.h"
 #include "ui/painter.h"
+
 #include "styles/style_boxes.h"
 
 namespace Ui {

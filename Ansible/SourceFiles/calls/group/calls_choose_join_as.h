@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "base/weak_ptr.h"
 #include "base/object_ptr.h"
+#include "base/weak_ptr.h"
 
 class PeerData;
 

@@ -1,55 +1,26 @@
 #!/usr/bin/env python3
-"""Build the Ansible link profile with the pinned SDK's packages/tools/qjsc.
-
-The JavaScript API stays TelegramWidget. Only the messenger's internal link
-host changes; the native SDK allowlist is adapted in lib_widget_sandbox.cmake.
-"""
+"""Adapt the pinned widget SDK's JavaScript link policy for Ansible."""
 import argparse
-import pathlib
-import subprocess
-import tempfile
+from pathlib import Path
 
 
 def main():
-    root = pathlib.Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--qjsc", required=True, type=pathlib.Path)
-    parser.add_argument("--sdk-root", type=pathlib.Path,
-                        default=root / "Ansible/ThirdParty/widget-sandbox")
-    parser.add_argument("--output", type=pathlib.Path,
-                        default=root / "Ansible/Resources/tgw")
+    parser.add_argument("--sdk-root", type=Path, default=root / "ThirdParty/widget-sandbox")
+    parser.add_argument("--output", type=Path, default=root / "Resources/tgw")
     args = parser.parse_args()
-    source = (args.sdk_root / "packages/desktop/WidgetJS/sandbox-bundle.js").read_bytes()
-    source = source.replace(b"\r\n", b"\n")
-    hosts = b'["t.me","telegram.me","telegram.dog"]'
-    if source.count(hosts) != 1:
-        raise RuntimeError("SDK link policy changed; review the Ansible adapter")
-    source = source.replace(hosts, b'["asme.su"]')
-    # Preserve the space inside the SDK's multiline CSS template without
-    # introducing trailing whitespace into the generated source file.
-    css_space = b"` { \n"
-    if source.count(css_space) != 1:
-        raise RuntimeError("SDK CSS template changed; review its source adaptation")
-    source = source.replace(css_space, b"` {\\x20\n")
-
-    with tempfile.TemporaryDirectory(prefix="ansible-widget-assets-") as temporary:
-        folder = pathlib.Path(temporary)
-        script, bytecode = folder / "sandbox-bundle.js", folder / "sandbox-bundle.qbc"
-        script.write_bytes(source)
-        subprocess.run([str(args.qjsc.resolve()), str(script), str(bytecode),
-                        "sandbox-bundle.js"], check=True)
-        blob = bytecode.read_bytes()
-        digest = 1469598103934665603
-        for value in source:
-            digest = ((digest ^ value) * 1099511628211) & ((1 << 64) - 1)
-        if (blob[:4] != b"TWQB"
-                or int.from_bytes(blob[4:8], "little") != 1
-                or int.from_bytes(blob[8:16], "little") != len(source)
-                or int.from_bytes(blob[16:24], "little") != digest):
-            raise RuntimeError("Compiled bytecode does not match the adapted source")
-        args.output.mkdir(parents=True, exist_ok=True)
-        (args.output / script.name).write_bytes(source)
-        (args.output / bytecode.name).write_bytes(blob)
+    script = "sandbox-bundle.js"
+    source = (args.sdk_root / "packages/desktop/WidgetJS" / script).read_bytes().replace(b"\r\n", b"\n")
+    upstream_hosts = b'["t.me","telegram.me","telegram.dog"]'
+    if source.count(upstream_hosts) != 1:
+        raise ValueError("Review the changed SDK link policy")
+    source = source.replace(upstream_hosts, b'["asme.su"]')
+    source = source.replace(b'https://t.me/\\u2026 (or telegram.me, telegram.dog)', b'https://asme.su/\\u2026')
+    # Keep whitespace in the CSS template when storing the generated source in Git.
+    source = source.replace(b"\x60 { \n", b"\x60 {\\x20\n")
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / script).write_bytes(source)
 
 
 if __name__ == "__main__":

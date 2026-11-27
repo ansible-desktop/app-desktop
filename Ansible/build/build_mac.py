@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+import sign_mac
+
 
 def run(command, **kwargs):
     subprocess.run([str(part) for part in command], check=True, **kwargs)
@@ -50,18 +52,6 @@ def toolchain_environment(toolchain):
     environment['MACOSX_DEPLOYMENT_TARGET'] = '10.13'
     print('Using Command Line Tools 26.6, SDK 26.5, deployment target 10.13.', flush=True)
     return environment, sdk
-
-
-def macho(path):
-    if path.is_symlink() or not path.is_file():
-        return False
-    with path.open('rb') as file:
-        return file.read(4) in (
-            b'\xfe\xed\xfa\xce', b'\xce\xfa\xed\xfe',
-            b'\xfe\xed\xfa\xcf', b'\xcf\xfa\xed\xfe',
-            b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca',
-            b'\xca\xfe\xba\xbf', b'\xbf\xba\xfe\xca',
-        )
 
 
 def verify_dependencies(folder, libraries, toolchain, arch, target):
@@ -165,8 +155,8 @@ def assemble(builds, destination, toolchain, target, configuration):
             runtime.unlink()
         for relative in sorted(file_sets['arm64']):
             files = {arch: app / relative for arch, app in apps.items()}
-            if macho(files['arm64']):
-                if not macho(files['x86_64']):
+            if sign_mac.macho(files['arm64']):
+                if not sign_mac.macho(files['x86_64']):
                     raise RuntimeError('Mismatched bundle file: ' + str(relative))
                 merge_binary(lipo, files, bundle / relative, temporary)
             elif files['arm64'].is_symlink():
@@ -179,7 +169,7 @@ def assemble(builds, destination, toolchain, target, configuration):
             '--destination', bundle / swift_runtime])
         icon_info = temporary / 'assetcatalog.plist'
         root = pathlib.Path(__file__).resolve().parents[2]
-        run(['xcrun', 'actool', root / 'Telegram/Telegram/Images.xcassets',
+        run(['xcrun', 'actool', root / 'Ansible/Ansible/Images.xcassets',
             '--compile', bundle / 'Contents/Resources',
             '--output-format', 'human-readable-text', '--notices', '--warnings',
             '--output-partial-info-plist', icon_info, '--app-icon', 'Icon',
@@ -209,9 +199,12 @@ def assemble(builds, destination, toolchain, target, configuration):
             'Contents/Resources/external_microtex_bundled.rcc']
         if target == 'macstore':
             resources.extend(('Contents/Frameworks/Breakpad.framework/Versions/A/Breakpad',
-                'Contents/Frameworks/Breakpad.framework/Versions/A/Resources/breakpadUtilities.dylib'))
+                'Contents/Frameworks/Breakpad.framework/Versions/A/Resources/breakpadUtilities.dylib',
+                'Contents/XPCServices/TelegramWidgetHelper.xpc/Contents/MacOS/TelegramWidgetHelper',
+                'Contents/XPCServices/TelegramWidgetHelper.xpc/Contents/Info.plist'))
         else:
-            resources.extend(('Contents/Frameworks/Updater', 'Contents/Helpers/crashpad_handler'))
+            resources.extend(('Contents/Frameworks/Updater', 'Contents/Helpers/crashpad_handler',
+                'Contents/Helpers/TelegramWidgetHelper'))
         for relative in resources:
             if not (bundle / relative).is_file():
                 raise RuntimeError('Missing release resource: ' + relative)
@@ -222,8 +215,7 @@ def assemble(builds, destination, toolchain, target, configuration):
             if target == 'macstore':
                 run(['codesign', '--force', '--sign', '-', bundle
                     / 'Contents/Frameworks/Breakpad.framework/Versions/A/Resources/breakpadUtilities.dylib'])
-            run(['codesign', '--force', '--deep', '--sign', '-', bundle])
-            run(['codesign', '--verify', '--deep', '--strict', bundle])
+            sign_mac.sign(bundle, '-')
         result = destination / app_name
         if result.exists():
             shutil.rmtree(result)
@@ -245,9 +237,9 @@ def main():
     parser.add_argument('--configure-only', action='store_true')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    target = (root / 'Telegram/build/target').read_text().strip()
+    target = (root / 'Ansible/build/target').read_text().strip()
     if target not in ('mac', 'macstore'):
-        raise RuntimeError('Telegram/build/target must contain mac or macstore.')
+        raise RuntimeError('Ansible/build/target must contain mac or macstore.')
     toolchain = args.toolchain.resolve()
     environment, sdk = toolchain_environment(toolchain)
     if args.check:
@@ -256,7 +248,7 @@ def main():
     destination = args.output or (root / 'out/Release' if args.configuration == 'Release' else base / 'universal')
     builds = {arch: base / arch for arch in ('arm64', 'x86_64')}
     for arch, folder in builds.items():
-        command = [sys.executable, root / 'Telegram/configure.py', '-GNinja', '-B', folder,
+        command = [sys.executable, root / 'Ansible/configure.py', '-GNinja', '-B', folder,
             '-DCMAKE_BUILD_TYPE=' + args.configuration,
             '-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13',
             '-DCMAKE_OSX_SYSROOT=' + str(sdk),

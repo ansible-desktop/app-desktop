@@ -9,6 +9,7 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 
 #include "ui/effects/cross_animation.h"
 #include "ui/painter.h"
+
 #include "styles/style_chat_helpers.h"
 
 namespace Ui {

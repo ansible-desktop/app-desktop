@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/widgets/buttons.h"
 #include "ui/effects/glare.h"
+#include "ui/widgets/buttons.h"
 
 namespace Ui {
 

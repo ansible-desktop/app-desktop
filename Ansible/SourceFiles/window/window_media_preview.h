@@ -7,9 +7,9 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "data/data_file_origin.h"
 #include "media/clip/media_clip_reader.h"
 #include "ui/effects/animations.h"
-#include "data/data_file_origin.h"
 #include "ui/rp_widget.h"
 
 namespace Data {

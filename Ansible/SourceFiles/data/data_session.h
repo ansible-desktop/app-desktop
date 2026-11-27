@@ -113,6 +113,7 @@ struct GiftUpdate {
 	Data::SavedDiamondGiftId id;
 	QString slug;
 	Action action = {};
+	bool listingChanged = false;
 };
 struct GiftsUpdate {
 	not_null<PeerData*> peer;

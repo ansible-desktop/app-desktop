@@ -5,8 +5,6 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
-#define OPENSSL_SUPPRESS_DEPRECATED
-
 #include "webauthn/cable_core.h"
 
 #include <openssl/aes.h>

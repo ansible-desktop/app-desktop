@@ -112,6 +112,8 @@ void CheckPollVoteNotificationSchedule(
 	const TextWithEntities &text = TextWithEntities());
 [[nodiscard]] TextWithEntities UnsupportedMessageText();
 
+[[nodiscard]] QString PrepareGramAmountText(int64 nanos);
+
 void RequestDependentMessageItem(
 	not_null<HistoryItem*> item,
 	PeerId peerId,

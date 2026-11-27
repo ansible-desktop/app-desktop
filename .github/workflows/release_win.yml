@@ -256,7 +256,7 @@ jobs:
           # 🚨 Каталог -keys-loc ждёт РОВНО три имени, они захардкожены в
           # упаковщике: root-public.pem, manifest.min.json, manifest.sig.
           ./Packer.exe \
-            -path Ansible.exe -path Updater.exe \
+            -path Ansible.exe -path Updater.exe -path modules/x64/TelegramWidgetHelper.exe \
             -target win64 \
             -version "$APP_VERSION" \
             -channel stable \
@@ -273,6 +273,7 @@ jobs:
           path: |
             ${{ env.TBUILD }}\${{ env.REPO_NAME }}\out\Release\Ansible.exe
             ${{ env.TBUILD }}\${{ env.REPO_NAME }}\out\Release\Updater.exe
+            ${{ env.TBUILD }}\${{ env.REPO_NAME }}\out\Release\modules\x64\TelegramWidgetHelper.exe
             ${{ env.TBUILD }}\${{ env.REPO_NAME }}\out\Release\ansible-update-win-x64-${{ env.APP_VERSION }}
           if-no-files-found: error
 
@@ -287,7 +288,7 @@ jobs:
         run: |
           cd "$TBUILD/$REPO_NAME/out/Release"
           ZIP="ansible-portable-win-x64-$APP_VERSION_STR.zip"
-          7z a -tzip "$ZIP" Ansible.exe Updater.exe >/dev/null
+          7z a -tzip "$ZIP" Ansible.exe Updater.exe modules/x64/TelegramWidgetHelper.exe >/dev/null
           TAG="${GITHUB_REF#refs/tags/}"
 
           # 🚨 Пуш тега создаёт ТЕГ, а не релиз, а `gh release upload` в
@@ -387,10 +388,10 @@ jobs:
             --source source --output incoming
       - uses: actions/upload-artifact@v7
         with:
-          name: verified-windows-release-0.4.3
+          name: verified-windows-release-0.4.4
           path: |
-            incoming/ansible-portable-win-x64-0.4.3.zip
-            incoming/ansible-update-win-x64-3004003
+            incoming/ansible-portable-win-x64-0.4.4.zip
+            incoming/ansible-update-win-x64-3004004
             incoming/windows-provenance.json
           if-no-files-found: error
       - name: Publish the exact qualified package and release.
@@ -416,14 +417,14 @@ jobs:
         if: ${{ always() && inputs.rollback_windows }}
         uses: actions/upload-artifact@v7
         with:
-          name: windows-rollback-evidence-0.4.3
+          name: windows-rollback-evidence-0.4.4
           path: incoming/rollback-*.json
           if-no-files-found: warn
       - name: Preserve publication evidence and previous feeds.
         if: ${{ always() && inputs.publish && !inputs.rollback_windows }}
         uses: actions/upload-artifact@v7
         with:
-          name: windows-publication-evidence-0.4.3
+          name: windows-publication-evidence-0.4.4
           path: |
             incoming/windows-provenance.json
             incoming/previous-current.json

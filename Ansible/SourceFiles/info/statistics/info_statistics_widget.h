@@ -7,8 +7,8 @@ https://github.com/ansible-desktop/app-desktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "info/info_content_widget.h"
 #include "info/statistics/info_statistics_common.h"
+#include "info/info_content_widget.h"
 
 namespace Info::Statistics {
 
