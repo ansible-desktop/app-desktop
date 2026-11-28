@@ -264,11 +264,14 @@ jobs:
 
       - name: Move artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
+        env:
+          HELPER_ARCH: ${{ matrix.arch == 'x64_x86' && 'x86' || matrix.arch }}
         run: |
           set OUT=%TBUILD%\%REPO_NAME%\out\Debug
-          mkdir artifact
+          mkdir "artifact\modules\%HELPER_ARCH%"
           move %OUT%\Ansible.exe artifact/
           move %OUT%\Updater.exe artifact/
+          move "%OUT%\modules\%HELPER_ARCH%\TelegramWidgetHelper.exe" "artifact\modules\%HELPER_ARCH%\"
       - uses: actions/upload-artifact@v7
         name: Upload artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')

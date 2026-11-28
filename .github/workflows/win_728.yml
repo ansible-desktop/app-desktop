@@ -227,9 +227,10 @@ jobs:
       - name: Move artifact.
         run: |
           set OUT=%TBUILD%\%REPO_NAME%\out\Debug
-          mkdir artifact
+          mkdir "artifact\modules\x64"
           move %OUT%\Ansible.exe artifact/
           move %OUT%\Updater.exe artifact/
+          move "%OUT%\modules\x64\TelegramWidgetHelper.exe" "artifact\modules\x64\"
 
       - uses: actions/upload-artifact@v7
         name: Upload artifact.

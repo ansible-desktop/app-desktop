@@ -164,6 +164,7 @@ jobs:
           -e CCACHE_SLOPPINESS=pch_defines,time_macros \
           $IMAGE_TAG \
           env -u CCACHE_DISABLE /usr/src/tdesktop/Ansible/build/docker/centos_env/build.sh \
+          -D DESKTOP_APP_SPECIAL_TARGET=linux \
           -D CMAKE_CONFIGURATION_TYPES=Debug \
           -D CMAKE_C_FLAGS_DEBUG="-O0 -fpch-preprocess" \
           -D CMAKE_CXX_FLAGS_DEBUG="-O0 -fpch-preprocess" \
@@ -217,8 +218,10 @@ jobs:
         if: env.UPLOAD_ARTIFACT == 'true'
         run: |
           cd out/Debug
-          mkdir artifact
+          mkdir -p artifact/TelegramHelpers
           mv {Ansible,Updater} artifact/
+          test -x TelegramHelpers/TelegramWidgetHelper
+          mv TelegramHelpers/TelegramWidgetHelper artifact/TelegramHelpers/
       - uses: actions/upload-artifact@v7
         if: env.UPLOAD_ARTIFACT == 'true'
         name: Upload artifact.
